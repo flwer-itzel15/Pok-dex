@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuck Norris Jokes en Español</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff3b0, #ffb347, #ff6b6b);
+      margin: 0;
+      padding: 0;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin: 0;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.25);
+      color: #d62828;
+      font-size: 55px;
+      font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+      font-weight: 700;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    #search {
+      display: block;
+      margin: 20px auto;
+      padding: 12px 18px;
+      width: 280px;
+      font-size: 16px;
+      border-radius: 25px;
+      border: 2px solid #f77f00;
+      outline: none;
+      transition: 0.3s;
+    }
+    #search:focus {
+      border-color: #d62828;
+      box-shadow: 0 0 10px rgba(214,40,40,0.6);
+      transform: scale(1.05);
+    }
+
+    #pokemon-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 25px;
+      padding: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+    .card img {
+      width: 130px;
+      height: 130px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+    .card p {
+      margin-top: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #d62828;
+      text-transform: capitalize;
+      letter-spacing: 1px;
+    }
+
+    .pagination {
+      text-align: center;
+      margin: 25px;
+    }
+    button {
+      padding: 12px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 25px;
+      background: linear-gradient(135deg, #f77f00, #d62828);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    button:hover {
+      transform: scale(1.08);
+      background: linear-gradient(135deg, #d62828, #f77f00);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+    <h1>Pokédex</h1>
+  <input type="text" id="search" placeholder="🔍 Buscar Pokémon...">
+  <div id="pokemon-container"></div>
+  <div class="pagination">
+    <button id="prev">⬅ Anterior</button>
+    <button id="next">Siguiente ➡</button>
+  </div>
+
+  <script>
+    const container = document.getElementById("pokemon-container");
+    const searchInput = document.getElementById("search");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+
+    let offset = 0;
+    const limit = 20;
+    let allPokemon = [];
+
+    async function getPokemon(offset, limit) {
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${limit}`);
+      const data = await res.json();
+      allPokemon = await Promise.all(
+        data.results.map(async (p) => {
+          const pokeRes = await fetch(p.url);
+          const pokeData = await pokeRes.json();
+          return {
+            name: pokeData.name,
+            image: pokeData.sprites.other["official-artwork"].front_default,
+            url: p.url 
+          };
+        })
+      );
+      showPokemon(allPokemon);
+    }
+
+    function showPokemon(pokemonList) {
+      container.innerHTML = "";
+      pokemonList.forEach((poke) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.innerHTML = `
+          <img src="${poke.image}" alt="${poke.name}">
+          <p>${poke.name}</p>
+        `;
+        card.querySelector("img").addEventListener("click", () => {
+          window.open(poke.url, "_blank");
+        });
+        container.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      const value = e.target.value.toLowerCase();
+      const filtered = allPokemon.filter(poke =>
+        poke.name.toLowerCase().includes(value)
+      );
+      showPokemon(filtered);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      offset += limit;
+      getPokemon(offset, limit);
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (offset >= limit) {
+        offset -= limit;
+        getPokemon(offset, limit);
+      }
+    });
+
+    getPokemon(offset, limit);
+  </script>
+</body>
+</html>
